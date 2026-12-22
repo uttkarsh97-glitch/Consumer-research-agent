@@ -1,0 +1,108 @@
+{
+  "tool": "consumer-research-agent",
+  "version": 1,
+  "query": "Hulp",
+  "focus": "general",
+  "generatedAt": "2026-12-22T08:39:41.680Z",
+  "webSearch": true,
+  "brief": {
+    "name": "Hulp (hulp.in, India)",
+    "one_liner": "Gurugram-based personal assistant and concierge service for urban Indian households. It pairs human assistants with AI workflows.",
+    "what_it_does": "Users send requests by WhatsApp or the app, including by voice note. Each request goes to a dedicated human assistant who uses AI tools to coordinate and finish it. The service covers 15+ task categories, such as government paperwork, kitchen management, laundry, gardening, bookings and travel (sources 3, 4). It currently runs in Delhi, Gurugram and Noida with about 50 staff (source 2).",
+    "who_pays_and_why": "Time-poor, higher-income urban households pay to hand off daily and one-off chores. BITKRAFT's partner describes the customer as time-starved and money-rich (source 4). Pricing and subscription terms: Not found.",
+    "funding": [
+      {
+        "round": "Seed",
+        "date": "2026-08-05",
+        "amount": "$2.6M (about Rs 25 crore in most reports; one report says about Rs 22.7 crore)",
+        "investors": "Co-led by Sparrow Capital and BITKRAFT Ventures. DeVC (Z47) and angels including Yashish Dahiya of PB Fintech also took part.",
+        "source": 1
+      }
+    ],
+    "competitors": [
+      {
+        "name": "General AI chatbots and assistants",
+        "how_it_differs": "They are software only and cannot carry out real-world tasks. Hulp supplies human execution, which is the gap its backers say it fills (source 1)."
+      },
+      {
+        "name": "Hyperlocal and home-service apps (for example Urban Company)",
+        "how_it_differs": "These are task or category marketplaces. Hulp offers one dedicated assistant across many task types. Competitor names are my own assessment and are not from the sources."
+      },
+      {
+        "name": "Traditional concierge and lifestyle management services",
+        "how_it_differs": "These are usually aimed at premium customers or card holders. Hulp is aiming at mass-affluent urban families with AI-assisted operations. This is my own assessment and is not from the sources."
+      }
+    ],
+    "traction_signals": [
+      {
+        "signal": "Raised a $2.6M seed round within about a year of founding, with backing from BITKRAFT and Sparrow.",
+        "source": 1
+      },
+      {
+        "signal": "Founder Tarun Mathur was previously co-founder and chief business officer at PolicyBazaar, and PB Fintech chairman Yashish Dahiya invested.",
+        "source": 3
+      },
+      {
+        "signal": "Team of about 50 and live in 3 NCR cities. Plans to expand to Mumbai, Bengaluru, Pune, Hyderabad and Chennai.",
+        "source": 2
+      },
+      {
+        "signal": "Mobile apps are live on iOS and Android, with WhatsApp access.",
+        "source": 5
+      },
+      {
+        "signal": "Users, revenue, retention and order volumes: Not found.",
+        "source": null
+      }
+    ],
+    "risks": [
+      "The model depends on constant human quality control, so unit economics and rising ops costs as users grow are the main test (sources 1, 6).",
+      "Revenue, pricing, retention and customer numbers are not public: Not found.",
+      "Competition is strong from hyperlocal service apps, general AI assistants and informal domestic help. Hulp must show that AI plus humans does something they cannot.",
+      "Hiring and training reliable assistants is hard, and the service involves access to private household details, payments and health tasks. This raises trust, privacy and liability issues.",
+      "Expansion to five new cities with a small seed round and a 2-year ambition of millions of households is aggressive.",
+      "Name confusion: other companies called Hulp exist, including a Colombian handyman marketplace and a Dutch calculator app. Check that data is attributed to the right one (sources 7, 8). Sources disagree on the founding year (2025 per Tracxn, 2026 per Caplight)."
+    ],
+    "founder_questions": [
+      "What is the gross margin per household after assistant pay, and how many households can one assistant serve today?",
+      "What are your month-3 and month-6 retention and your monthly price or subscription mix in Delhi NCR, and what share of requests does AI complete without human work?",
+      "Which of the 15+ task categories drive repeat usage and profit, and which would you drop?",
+      "How do you hire, train and vet assistants, and how do you handle errors, payments and sensitive household and health data?",
+      "What will you spend and what do you expect to learn in the first new city beyond NCR, and how much runway does the $2.6M give you before the next round?"
+    ],
+    "sources": [
+      {
+        "title": "Personal Assistance Startup Hulp Secures $2.6 Million in Seed Funding (Sandeep Raiza)",
+        "url": "https://buymeacoffee.com/sandeepraiza/personal-assistance-startup-hulp-secures-2-6-million-seed-funding-scale-its-ai-powered-concierge"
+      },
+      {
+        "title": "India-Based AI Startup Hulp Raises $2.6M (Arab Founders)",
+        "url": "https://arabfounders.net/en/hulp-raises-2-6-million-ai-personal-assistance-platform/"
+      },
+      {
+        "title": "Hulp raises $2.6 million to expand AI-powered personal assistant service in Indian cities (Indian Startup News)",
+        "url": "https://indianstartupnews.com/funding/hulp-raises-26-million-to-expand-ai-powered-personal-assistant-service-in-indian-cities-12231479"
+      },
+      {
+        "title": "Hulp Raises $2.6M to Bring AI-Powered Personal Assistance to Urban Indian Households (IndianWeb2)",
+        "url": "https://www.indianweb2.com/2026/08/hulp-raises-26m-to-bring-aipowered.html"
+      },
+      {
+        "title": "Hulp official website",
+        "url": "https://hulp.in/"
+      },
+      {
+        "title": "Hulp Raises $2.6 Million to Expand AI Assistant Platform (Whalesbook)",
+        "url": "https://www.whalesbook.com/news/English/startupsvc/Hulp-Raises-dollar26-Million-to-Expand-AI-Assistant-Platform/6a730c6b3b2431b255845d8d"
+      },
+      {
+        "title": "Hulp Clients portfolio (Zerocode, Colombian Hulp)",
+        "url": "https://www.zerocode.la/portfolio/hulp-clients"
+      },
+      {
+        "title": "Hulp App company profile (Tracxn, Netherlands)",
+        "url": "https://tracxn.com/d/companies/hulp-app/__JgY2aNkCyfwbo97O-xmCaq9EsO5C0SppCL8CM1cCmsM"
+      }
+    ]
+  }
+}

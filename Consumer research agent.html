@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consumer research agent</title>
+<meta name="claude:search" content="A research agent for consumer investors. Type a company or category and it searches the web and returns a one-page brief: what the business does, who pays and why, funding, competitors, traction signals, key risks and five questions for the founders, with every claim linked to its source. Similar to an analyst company tear sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#EDF0F3; --ink:#18202B; --muted:#5B6675; --line:#CDD3DA;
+  --paper:#FFFFFF; --paper-edge:#DDE2E8; --cobalt:#2747C9; --madder:#B4363F;
+  --field:#FFFFFF; --soft:#E3E7EC;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#151A22; --ink:#E6EAF0; --muted:#9AA4B2; --line:#2C3440;
+    --paper:#1D232D; --paper-edge:#2A323E; --cobalt:#8AA2FF; --madder:#F08A91;
+    --field:#1B212A; --soft:#222934;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151A22; --ink:#E6EAF0; --muted:#9AA4B2; --line:#2C3440;
+  --paper:#1D232D; --paper-edge:#2A323E; --cobalt:#8AA2FF; --madder:#F08A91;
+  --field:#1B212A; --soft:#222934;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:44px 24px 64px}
+h1{font-size:clamp(2rem,4.4vw,3rem);line-height:1.05;letter-spacing:-0.02em;margin:0 0 12px;font-weight:600;max-width:18ch}
+.lede{margin:0;color:var(--muted);max-width:60ch;font-size:1.05rem}
+form{margin-top:28px}
+.ask{display:flex;gap:10px;flex-wrap:wrap}
+.ask input{flex:1 1 320px;font:inherit;font-size:1.15rem;padding:12px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--field);color:var(--ink)}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:12px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line);padding:9px 14px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.focus{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border:0;padding:0}
+.focus legend{font-size:.9rem;color:var(--muted);margin-bottom:6px;padding:0}
+.focus label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.92rem;cursor:pointer;background:var(--field)}
+.focus input{accent-color:var(--cobalt);margin:0}
+.focus label:has(input:checked){border-color:var(--cobalt);color:var(--cobalt)}
+.status-row{display:flex;gap:12px;align-items:center;margin-top:18px;min-height:40px;flex-wrap:wrap}
+.status{color:var(--muted)}
+.note{margin-top:14px;color:var(--muted);font-size:.92rem;max-width:62ch}
+/* The brief: the one bold object */
+.brief{margin-top:30px;background:var(--paper);border:1px solid var(--paper-edge);padding:40px 44px 44px;position:relative}
+@media (max-width:640px){.brief{padding:28px 22px 32px}}
+.brief .masthead{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:6px}
+.brief h2{font-size:clamp(1.6rem,3.4vw,2.2rem);margin:0;letter-spacing:-0.015em;line-height:1.1}
+.brief .one{margin:6px 0 0;font-size:1.08rem;color:var(--muted);max-width:58ch}
+.brief .meta{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--muted);margin-top:10px}
+.brief h3{font-size:1.02rem;margin:26px 0 6px;font-weight:600}
+.brief p{margin:0 0 6px;max-width:66ch}
+.brief ul{margin:4px 0 0;padding-left:20px;max-width:68ch}
+.brief li{margin:5px 0}
+.brief ol.qs{margin:4px 0 0;padding-left:22px;max-width:68ch}
+.brief ol.qs li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:.94rem;margin-top:6px}
+.tablewrap{overflow-x:auto}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.86rem}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+a.ref{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.78em;color:var(--cobalt);text-decoration:none;margin-left:3px;vertical-align:1px}
+a.ref:hover{text-decoration:underline}
+.missing{color:var(--muted);font-style:italic}
+ol.sources{margin:6px 0 0;padding-left:26px;font-size:.92rem;max-width:72ch}
+ol.sources li{margin:5px 0;word-break:break-word}
+ol.sources a{color:var(--cobalt)}
+.disclaimer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+.tools{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+footer{margin-top:52px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Research a consumer company in one page</h1>
+  <p class="lede">Type a company or a category. The agent searches the web and returns a brief an investor can act on, with every figure tied to a source you can check.</p>
+
+  <form id="form" autocomplete="off">
+    <div class="ask">
+      <label for="q" class="visually-hidden" style="position:absolute;left:-9999px">Company or category</label>
+      <input id="q" type="text" placeholder="e.g. Agilitas Sports, or Indian sports footwear" maxlength="140" required>
+      <button type="submit" id="go">Research</button>
+    </div>
+    <fieldset class="focus">
+      <legend>What to focus on</legend>
+      <label><input type="radio" name="focus" value="general" checked> Full picture</label>
+      <label><input type="radio" name="focus" value="retention"> Repeat buying</label>
+      <label><input type="radio" name="focus" value="competition"> Competition</label>
+      <label><input type="radio" name="focus" value="economics"> Unit economics</label>
+      <label><input type="radio" name="focus" value="funding"> Funding history</label>
+    </fieldset>
+  </form>
+
+  <div class="status-row">
+    <span class="status" id="status" role="status">Connecting to Claude…</span>
+    <button type="button" class="ghost" id="stop" hidden>Stop</button>
+  </div>
+  <p class="note" id="searchNote" hidden></p>
+
+  <article class="brief" id="brief" hidden aria-live="polite"></article>
+  <div class="tools" id="tools" hidden>
+    <button type="button" class="ghost" id="again">Research again</button>
+    <button type="button" class="ghost" id="save" hidden>Save as Markdown</button>
+  </div>
+
+  <footer>Built by Uttkarsh Poddar with Claude. Research runs on your own Claude account, using live web search where it’s available.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var sample = null, downloads = null, canSearch = false, ctl = null, lastData = null, lastQuery = "", lastFocus = "general", timer = null;
+  var go = $("go"), statusEl = $("status"), stopBtn = $("stop");
+  go.disabled = true;
+
+  var FOCUS_TEXT = {
+    general: "Give a balanced full picture.",
+    retention: "Pay special attention to evidence on repeat purchase, retention and customer loyalty.",
+    competition: "Pay special attention to the competitive landscape and how the company is differentiated.",
+    economics: "Pay special attention to evidence on margins, unit economics, pricing and profitability.",
+    funding: "Pay special attention to the funding history, investors and valuation."
+  };
+
+  function setStatus(t){ statusEl.textContent = t; }
+
+  // ---- capabilities ----
+  if (window.claude && typeof window.claude.use === "function"){
+    window.claude.use("sample").then(function(fn){
+      if (!fn){ unavailable(); return; }
+      sample = fn;
+      return fn.limits().then(function(lim){ canSearch = !!(lim && lim.webSearch); }, function(){ canSearch = false; })
+        .then(function(){
+          go.disabled = false; setStatus("");
+          if (!canSearch){
+            var n = $("searchNote"); n.hidden = false;
+            n.textContent = "Live web search isn’t available in this view, so briefs will come from Claude’s own knowledge, without sources. Check every figure before relying on it.";
+          }
+        });
+    }).catch(unavailable);
+    window.claude.use("downloads").then(function(d){ downloads = d; }).catch(function(){ downloads = null; });
+  } else { unavailable(); }
+
+  function unavailable(){
+    go.disabled = true;
+    setStatus("This agent asks Claude to research for you, so it works when the page is opened in Claude.");
+  }
+
+  // ---- prompt ----
+  function buildPrompt(q, focus){
+    var today = new Date().toISOString().slice(0, 10);
+    return [
+      "You are a research analyst at a venture capital firm that invests in consumer businesses.",
+      "Today's date is " + today + ".",
+      "Research this consumer company or category: " + q,
+      FOCUS_TEXT[focus] || FOCUS_TEXT.general,
+      canSearch ? "Use web search to find current, reputable sources such as company announcements, filings and established business press." : "You cannot search the web, so answer from your own knowledge and say clearly where you are unsure.",
+      "",
+      "Rules:",
+      "- State a figure (revenue, funding amount, valuation, user numbers) only if a source supports it, and cite that source by its number in the sources list. If you cannot find it, write exactly: Not found.",
+      "- If sources disagree, say so in one short phrase rather than choosing silently.",
+      "- Keep every field short and concrete. Write in plain English without em dashes.",
+      "- Questions for the founders must be specific to this business, not generic.",
+      "",
+      "Reply with only JSON in this exact shape:",
+      '{"name":"...","one_liner":"...","what_it_does":"...","who_pays_and_why":"...",',
+      '"funding":[{"round":"...","date":"...","amount":"...","investors":"...","source":1}],',
+      '"competitors":[{"name":"...","how_it_differs":"..."}],',
+      '"traction_signals":[{"signal":"...","source":1}],',
+      '"risks":["..."],',
+      '"founder_questions":["...","...","...","...","..."],',
+      '"sources":[{"title":"...","url":"https://..."}]}',
+      "Source numbers start at 1 and refer to positions in the sources list. Use null for a source you cannot point to."
+    ].join("\n");
+  }
+
+  // ---- rendering (all model text set as text, never as HTML) ----
+  function txt(tag, text, cls){ var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+  function safeUrl(u){ try { var x = new URL(String(u)); return x.protocol === "https:" || x.protocol === "http:" ? x.href : null; } catch(e){ return null; } }
+  function refLink(n, sources){
+    var i = parseInt(n, 10);
+    if (!isFinite(i) || i < 1 || i > sources.length) return null;
+    var a = document.createElement("a"); a.className = "ref"; a.href = "#src-" + i; a.textContent = "[" + i + "]";
+    a.setAttribute("aria-label", "Source " + i); return a;
+  }
+  function para(text){
+    var s = String(text == null ? "" : text).trim();
+    if (!s || /^not found\.?$/i.test(s)) return txt("p", "Not found in the sources.", "missing");
+    return txt("p", s);
+  }
+
+  function renderBrief(d){
+    var b = $("brief"); b.replaceChildren(); b.hidden = false;
+    var sources = Array.isArray(d.sources) ? d.sources.filter(function(s){ return s && safeUrl(s.url); }) : [];
+
+    var head = document.createElement("div"); head.className = "masthead";
+    head.append(txt("h2", String(d.name || lastQuery)));
+    if (d.one_liner) head.append(txt("p", String(d.one_liner), "one"));
+    var stamp = new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"});
+    head.append(txt("div", "Brief generated " + stamp + (canSearch ? ", with live web search" : ", from Claude’s knowledge only"), "meta"));
+    b.append(head);
+
+    b.append(txt("h3", "What it does")); b.append(para(d.what_it_does));
+    b.append(txt("h3", "Who pays, and why")); b.append(para(d.who_pays_and_why));
+
+    b.append(txt("h3", "Funding"));
+    var f = Array.isArray(d.funding) ? d.funding : [];
+    if (!f.length) b.append(txt("p", "Not found in the sources.", "missing"));
+    else {
+      var wrap = document.createElement("div"); wrap.className = "tablewrap";
+      var t = document.createElement("table");
+      var hr = document.createElement("tr"); ["Round","Date","Amount","Investors",""].forEach(function(h){ hr.append(txt("th", h)); });
+      var th = document.createElement("thead"); th.append(hr); t.append(th);
+      var tb = document.createElement("tbody");
+      f.slice(0, 12).forEach(function(r){
+        var tr = document.createElement("tr");
+        tr.append(txt("td", String(r.round || "")), txt("td", String(r.date || "")), txt("td", String(r.amount || ""), "num"), txt("td", String(r.investors || "")));
+        var c = document.createElement("td"); var a = refLink(r.source, sources); if (a) c.append(a); tr.append(c);
+        tb.append(tr);
+      });
+      t.append(tb); wrap.append(t); b.append(wrap);
+    }
+
+    b.append(txt("h3", "Competitors"));
+    var comp = Array.isArray(d.competitors) ? d.competitors : [];
+    if (!comp.length) b.append(txt("p", "Not found in the sources.", "missing"));
+    else { var ul = document.createElement("ul"); comp.slice(0, 8).forEach(function(c){ var li = document.createElement("li"); var s = document.createElement("strong"); s.textContent = String(c.name || ""); li.append(s); if (c.how_it_differs) li.append(document.createTextNode(": " + String(c.how_it_differs))); ul.append(li); }); b.append(ul); }
+
+    b.append(txt("h3", "Signs of traction"));
+    var tr2 = Array.isArray(d.traction_signals) ? d.traction_signals : [];
+    if (!tr2.length) b.append(txt("p", "Not found in the sources.", "missing"));
+    else { var ul2 = document.createElement("ul"); tr2.slice(0, 8).forEach(function(x){ var li = document.createElement("li"); li.textContent = String(x.signal || ""); var a = refLink(x.source, sources); if (a) li.append(a); ul2.append(li); }); b.append(ul2); }
+
+    b.append(txt("h3", "Key risks"));
+    var rk = Array.isArray(d.risks) ? d.risks : [];
+    if (!rk.length) b.append(txt("p", "None identified.", "missing"));
+    else { var ul3 = document.createElement("ul"); rk.slice(0, 8).forEach(function(x){ ul3.append(txt("li", String(x))); }); b.append(ul3); }
+
+    b.append(txt("h3", "Questions for the founders"));
+    var qs = Array.isArray(d.founder_questions) ? d.founder_questions : [];
+    var ol = document.createElement("ol"); ol.className = "qs"; qs.slice(0, 7).forEach(function(q){ ol.append(txt("li", String(q))); }); b.append(ol);
+
+    if (sources.length){
+      b.append(txt("h3", "Sources"));
+      var sl = document.createElement("ol"); sl.className = "sources";
+      sources.forEach(function(s, i){
+        var li = document.createElement("li"); li.id = "src-" + (i + 1);
+        var a = document.createElement("a"); a.href = safeUrl(s.url); a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = String(s.title || s.url); li.append(a); sl.append(li);
+      });
+      b.append(sl);
+    }
+    b.append(txt("p", "Generated by Claude. Check every figure against its source before relying on it.", "disclaimer"));
+
+    $("tools").hidden = false;
+    $("save").hidden = !downloads;
+  }
+
+  // ---- markdown export ----
+  function toMarkdown(d){
+    var L = [], src = Array.isArray(d.sources) ? d.sources.filter(function(s){ return s && safeUrl(s.url); }) : [];
+    var ref = function(n){ var i = parseInt(n, 10); return isFinite(i) && i >= 1 && i <= src.length ? " [" + i + "]" : ""; };
+    L.push("# " + (d.name || lastQuery)); if (d.one_liner) L.push("", "_" + d.one_liner + "_");
+    L.push("", "## What it does", "", String(d.what_it_does || "Not found."));
+    L.push("", "## Who pays, and why", "", String(d.who_pays_and_why || "Not found."));
+    L.push("", "## Funding", "");
+    (d.funding || []).forEach(function(r){ L.push("- " + [r.round, r.date, r.amount, r.investors].filter(Boolean).join(", ") + ref(r.source)); });
+    L.push("", "## Competitors", "");
+    (d.competitors || []).forEach(function(c){ L.push("- **" + (c.name || "") + "**" + (c.how_it_differs ? ": " + c.how_it_differs : "")); });
+    L.push("", "## Signs of traction", "");
+    (d.traction_signals || []).forEach(function(x){ L.push("- " + (x.signal || "") + ref(x.source)); });
+    L.push("", "## Key risks", ""); (d.risks || []).forEach(function(x){ L.push("- " + x); });
+    L.push("", "## Questions for the founders", ""); (d.founder_questions || []).forEach(function(q, i){ L.push((i + 1) + ". " + q); });
+    if (src.length){ L.push("", "## Sources", ""); src.forEach(function(s, i){ L.push((i + 1) + ". [" + (s.title || s.url) + "](" + safeUrl(s.url) + ")"); }); }
+    L.push("", "_Generated by Claude. Check every figure against its source before relying on it._");
+    return L.join("\n");
+  }
+
+  // ---- run ----
+  function run(q, focus, fresh){
+    if (!sample) return;
+    ctl = new AbortController();
+    lastQuery = q; lastFocus = focus;
+    go.disabled = true; stopBtn.hidden = false; $("tools").hidden = true;
+    var t0 = Date.now();
+    var label = canSearch ? "Searching the web and reading sources" : "Thinking";
+    setStatus(label + "…");
+    timer = setInterval(function(){ setStatus(label + "… " + Math.round((Date.now() - t0) / 1000) + "s"); }, 1000);
+    var opts = { signal: ctl.signal, modelTier: "default", onText: function(){ clearInterval(timer); setStatus("Writing the brief…"); } };
+    if (canSearch) opts.webSearch = true;
+    if (fresh) opts.cache = false;
+    sample.json(buildPrompt(q, focus), opts).then(function(data){
+      if (!data || typeof data !== "object"){ setStatus("No brief came back. Try again."); return; }
+      lastData = data; setStatus(""); renderBrief(data);
+    }).catch(function(e){
+      var code = e && e.code;
+      if (code === "cancelled"){ setStatus("Stopped."); return; }
+      if (["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].indexOf(code) >= 0){ unavailable(); return; }
+      var msg = {
+        rate_limited: "Claude is busy or you’ve reached a usage limit. Try again in a few minutes.",
+        invalid_json: "The brief came back in an unexpected format. Try again.",
+        refused: "Claude declined this request. Try a different company or wording.",
+        empty_completion: "No brief came back. Try again.",
+        session_expired: "Your Claude session has expired. Sign in again to continue.",
+        prompt_too_large: "That request is too long. Shorten it and try again.",
+        upstream_error: "Something interrupted the research. Try again."
+      }[code] || "The research isn’t available right now. Try again later.";
+      setStatus(msg);
+    }).finally(function(){
+      clearInterval(timer); go.disabled = !sample; stopBtn.hidden = true;
+      if (lastData) $("tools").hidden = false;
+    });
+  }
+
+  $("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var q = $("q").value.trim(); if (!q) return;
+    var focus = (document.querySelector('input[name="focus"]:checked') || {}).value || "general";
+    run(q, focus, false);
+  });
+  stopBtn.addEventListener("click", function(){ if (ctl) ctl.abort(); });
+  $("again").addEventListener("click", function(){ if (lastQuery) run(lastQuery, lastFocus, true); });
+  $("save").addEventListener("click", function(){
+    if (!downloads || !lastData) return;
+    var slug = String(lastData.name || lastQuery).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "brief";
+    downloads.save({ filename: slug + "-brief.md", data: toMarkdown(lastData) }).then(function(){
+      setStatus("Saved.");
+    }).catch(function(e){
+      if (e && e.code === "declined") return;
+      setStatus("The file couldn’t be saved here.");
+    });
+  });
+})();
+</script>
+</body>
+</html>
